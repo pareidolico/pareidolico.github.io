@@ -3,515 +3,676 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fallout: New Vegas — Mod List</title>
+<title>LOAD ORDER MANIFEST // Fallout: New Vegas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&display=swap" rel="stylesheet">
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-  body {
-    font-family: system-ui, -apple-system, sans-serif;
-    background: #f5f4f0;
-    color: #1a1a18;
-    font-size: 14px;
-    line-height: 1.5;
-    padding: 2rem 1rem;
+  :root{
+    --bg-void:#060b06;
+    --bg-panel:#0a130a;
+    --bg-panel-2:#0d180d;
+    --bg-row-hover:#102010;
+    --border:#173317;
+    --border-soft:#0f2410;
+    --green-100:#8bff8b;
+    --green-200:#4cdb4c;
+    --green-300:#2fa82f;
+    --green-400:#1d5c1d;
+    --amber:#ffb238;
+    --amber-dim:#8a6323;
+    --red:#ff5c5c;
+    --font-display:'VT323', monospace;
+    --font-body:'Share Tech Mono', 'Courier New', monospace;
   }
 
-  .page { max-width: 860px; margin: 0 auto; }
+  *{ box-sizing:border-box; }
 
-  header {
-    margin-bottom: 2rem;
+  html{ background:var(--bg-void); }
+
+  body{
+    margin:0;
+    background:var(--bg-void);
+    color:var(--green-200);
+    font-family:var(--font-body);
+    font-size:14px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    position:relative;
+    min-height:100vh;
   }
 
-  header h1 {
-    font-size: 22px;
-    font-weight: 500;
-    letter-spacing: -0.3px;
-    color: #1a1a18;
+  /* CRT texture: scanlines + vignette, fixed so it doesn't scroll with content */
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:50;
+    background-image:repeating-linear-gradient(
+      to bottom,
+      rgba(0,0,0,0) 0px,
+      rgba(0,0,0,0) 2px,
+      rgba(0,0,0,0.18) 3px,
+      rgba(0,0,0,0.18) 4px
+    );
+    mix-blend-mode:multiply;
+    opacity:0.5;
+  }
+  body::after{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:51;
+    background:radial-gradient(ellipse at center, rgba(0,0,0,0) 45%, rgba(0,0,0,0.55) 100%);
   }
 
-  header p {
-    font-size: 13px;
-    color: #6b6b68;
-    margin-top: 4px;
+  @keyframes flicker{
+    0%,100%{ opacity:1; }
+    92%{ opacity:1; }
+    93%{ opacity:0.86; }
+    94%{ opacity:1; }
+    96%{ opacity:0.92; }
+    97%{ opacity:1; }
+  }
+  .flicker{ animation:flicker 7s infinite; }
+
+  .wrap{
+    max-width:920px;
+    margin:0 auto;
+    padding:38px 20px 60px;
+    position:relative;
+    z-index:1;
   }
 
-  .stats {
-    display: flex;
-    gap: 12px;
-    margin: 1.25rem 0;
-    flex-wrap: wrap;
+  /* ---------- Hero / boot block ---------- */
+  .boot-log{
+    font-size:12px;
+    color:var(--green-400);
+    letter-spacing:0.02em;
+    margin-bottom:18px;
+    min-height:78px;
+  }
+  .boot-log div{ margin:0 0 3px; }
+  .boot-log .ok{ color:var(--green-300); }
+  .caret{
+    display:inline-block;
+    width:7px; height:12px;
+    background:var(--green-200);
+    vertical-align:-1px;
+    animation:blink 1s steps(1) infinite;
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  .eyebrow{
+    font-size:12px;
+    letter-spacing:0.32em;
+    color:var(--green-300);
+    text-transform:uppercase;
+    margin-bottom:6px;
   }
 
-  .stat {
-    background: #fff;
-    border: 0.5px solid #ddddd8;
-    border-radius: 8px;
-    padding: 0.6rem 1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+  h1{
+    font-family:var(--font-display);
+    font-weight:400;
+    font-size:56px;
+    line-height:1;
+    letter-spacing:0.01em;
+    margin:0 0 6px;
+    color:var(--green-100);
+    text-shadow:0 0 6px rgba(139,255,139,0.55), 0 0 22px rgba(76,219,76,0.25);
   }
 
-  .stat-num {
-    font-size: 20px;
-    font-weight: 500;
-    color: #1a1a18;
-    line-height: 1;
+  .subhead{
+    font-size:13px;
+    color:var(--green-300);
+    margin-bottom:26px;
+  }
+  .subhead span{ color:var(--green-100); }
+
+  /* ---------- Stats readout ---------- */
+  .stats{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    border:1px solid var(--border);
+    background:var(--bg-panel);
+    margin-bottom:22px;
+  }
+  .stat{
+    padding:14px 10px 12px;
+    text-align:center;
+    border-left:1px solid var(--border);
+  }
+  .stat:first-child{ border-left:none; }
+  .stat .num{
+    font-family:var(--font-display);
+    font-size:38px;
+    line-height:1;
+    color:var(--green-100);
+    text-shadow:0 0 8px rgba(139,255,139,0.4);
+  }
+  .stat.warn .num{ color:var(--amber); text-shadow:0 0 8px rgba(255,178,56,0.35); }
+  .stat .lbl{
+    font-size:10px;
+    letter-spacing:0.14em;
+    color:var(--green-300);
+    text-transform:uppercase;
+    margin-top:3px;
   }
 
-  .stat-label {
-    font-size: 11px;
-    color: #888884;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+  /* ---------- Controls ---------- */
+  .controls{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    flex-wrap:wrap;
+    border:1px solid var(--border);
+    background:var(--bg-panel);
+    padding:10px 12px;
+    margin-bottom:10px;
+  }
+  .search-row{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex:1;
+    min-width:220px;
+  }
+  .prompt{ color:var(--green-300); }
+  #search{
+    flex:1;
+    background:transparent;
+    border:none;
+    outline:none;
+    color:var(--green-100);
+    font-family:var(--font-body);
+    font-size:14px;
+    caret-color:var(--green-100);
+  }
+  #search::placeholder{ color:var(--green-400); }
+
+  .toggle{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-size:11px;
+    letter-spacing:0.06em;
+    color:var(--green-300);
+    text-transform:uppercase;
+    cursor:pointer;
+    user-select:none;
+    white-space:nowrap;
+  }
+  .toggle input{ accent-color:var(--green-200); width:13px; height:13px; }
+
+  .btn{
+    background:transparent;
+    border:1px solid var(--border);
+    color:var(--green-300);
+    font-family:var(--font-body);
+    font-size:11px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    padding:5px 9px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .btn:hover{ color:var(--green-100); border-color:var(--green-400); background:var(--bg-row-hover); }
+
+  .match-line{
+    font-size:11px;
+    color:var(--green-400);
+    margin:0 0 22px;
+    letter-spacing:0.03em;
+  }
+  .match-line strong{ color:var(--green-300); }
+
+  /* ---------- Legend ---------- */
+  .legend{
+    display:flex;
+    flex-wrap:wrap;
+    gap:18px;
+    font-size:11px;
+    color:var(--green-400);
+    border-bottom:1px dashed var(--border);
+    padding-bottom:14px;
+    margin-bottom:22px;
+  }
+  .legend b{ color:var(--green-200); font-weight:400; }
+  .legend .b-dlc{ color:var(--amber); }
+
+  /* ---------- Sections ---------- */
+  .section{
+    border:1px solid var(--border);
+    background:var(--bg-panel);
+    margin-bottom:12px;
+  }
+  .section > summary{
+    list-style:none;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:11px 14px;
+    background:var(--bg-panel-2);
+    border-bottom:1px solid transparent;
+  }
+  .section[open] > summary{ border-bottom-color:var(--border); }
+  .section > summary::-webkit-details-marker{ display:none; }
+
+  .sec-index{
+    font-family:var(--font-display);
+    font-size:20px;
+    color:var(--amber);
+    min-width:44px;
+  }
+  .sec-name{
+    flex:1;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    font-size:13px;
+    color:var(--green-100);
+  }
+  .sec-count{
+    font-size:11px;
+    color:var(--green-400);
+    letter-spacing:0.04em;
+  }
+  .sec-chevron{
+    color:var(--green-400);
+    font-size:11px;
+    transition:transform 0.15s ease;
+  }
+  .section[open] .sec-chevron{ transform:rotate(90deg); }
+
+  .rows{ padding:4px 0; }
+
+  .row{
+    display:grid;
+    grid-template-columns:48px 30px 1fr auto;
+    align-items:center;
+    gap:10px;
+    padding:6px 14px;
+    border-top:1px solid var(--border-soft);
+  }
+  .rows .row:first-child{ border-top:none; }
+  .row:hover{ background:var(--bg-row-hover); }
+  .row.is-off{ opacity:0.5; }
+  .row.is-hidden{ display:none; }
+
+  .cell-pri{
+    color:var(--green-400);
+    font-size:12px;
+  }
+  .cell-flag{
+    font-size:12px;
+  }
+  .cell-flag.on{ color:var(--green-200); }
+  .cell-flag.off{ color:var(--red); opacity:0.75; }
+
+  .cell-name{
+    min-width:0;
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .cell-name .nm{
+    color:var(--green-100);
+    text-decoration:none;
+    overflow-wrap:anywhere;
+  }
+  a.nm:hover{
+    text-shadow:0 0 6px rgba(139,255,139,0.7);
+    text-decoration:underline;
+    text-underline-offset:3px;
+  }
+  span.nm{ color:var(--green-200); }
+  .row.is-off .nm{ color:var(--green-400) !important; text-shadow:none !important; }
+
+  .ext{
+    font-size:10px;
+    color:var(--green-400);
+    text-decoration:none;
   }
 
-  .search-bar {
-    margin-bottom: 1.5rem;
+  .badge{
+    font-size:9px;
+    letter-spacing:0.08em;
+    padding:1px 5px;
+    border:1px solid var(--amber-dim);
+    color:var(--amber);
+    text-transform:uppercase;
+    line-height:1.5;
+  }
+  .row.is-off .badge{ color:var(--amber-dim); border-color:var(--border); }
+
+  .cell-ver{
+    font-size:11px;
+    color:var(--green-400);
+    text-align:right;
+    white-space:nowrap;
   }
 
-  .search-bar input {
-    width: 100%;
-    padding: 8px 12px;
-    font-size: 14px;
-    border: 0.5px solid #ddddd8;
-    border-radius: 8px;
-    background: #fff;
-    color: #1a1a18;
-    outline: none;
-    transition: border-color 0.15s;
+  .empty-note{
+    padding:16px 14px;
+    color:var(--green-400);
+    font-size:12px;
   }
 
-  .search-bar input:focus { border-color: #999; }
-  .search-bar input::placeholder { color: #aaa; }
+  footer{
+    margin-top:30px;
+    padding-top:16px;
+    border-top:1px dashed var(--border);
+    color:var(--green-400);
+    font-size:11px;
+    line-height:1.7;
+  }
+  footer .amber{ color:var(--amber-dim); }
 
-  .section {
-    margin-bottom: 1.5rem;
+  @media (max-width:560px){
+    h1{ font-size:40px; }
+    .stats{ grid-template-columns:repeat(2,1fr); }
+    .stat:nth-child(3){ border-left:none; }
+    .stat{ border-bottom:1px solid var(--border); }
+    .row{ grid-template-columns:34px 22px 1fr; }
+    .cell-ver{ grid-column:2 / -1; text-align:left; padding-left:22px; }
   }
 
-  .section-header {
-    font-size: 11px;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
-    color: #888884;
-    padding: 0 0 8px;
-    border-bottom: 0.5px solid #ddddd8;
-    margin-bottom: 4px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+  @media (prefers-reduced-motion:reduce){
+    .flicker, .caret{ animation:none !important; }
   }
 
-  .section-count {
-    font-size: 11px;
-    font-weight: 400;
-    color: #bbb;
-    letter-spacing: 0;
-  }
-
-  .mod-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 7px 10px;
-    border-radius: 6px;
-    transition: background 0.1s;
-  }
-
-  .mod-row:hover { background: #eeeee9; }
-
-  .mod-row.disabled { opacity: 0.45; }
-
-  .status-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
-
-  .status-dot.on  { background: #3b9e5a; }
-  .status-dot.off { background: #bbb; }
-
-  .mod-priority {
-    font-size: 11px;
-    color: #bbb;
-    font-variant-numeric: tabular-nums;
-    min-width: 26px;
-    flex-shrink: 0;
-    text-align: right;
-  }
-
-  .mod-name {
-    flex: 1;
-    font-size: 13.5px;
-    color: #1a1a18;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .mod-name a {
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .mod-name a:hover { text-decoration: underline; color: #3b6fd4; }
-
-  .mod-date {
-    font-size: 11px;
-    color: #bbb;
-    flex-shrink: 0;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .dlc-badge {
-    font-size: 10px;
-    background: #f0ede5;
-    color: #888;
-    border-radius: 4px;
-    padding: 1px 5px;
-    flex-shrink: 0;
-  }
-
-  .no-results {
-    text-align: center;
-    color: #aaa;
-    padding: 2rem;
-    font-size: 13px;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    body { background: #1c1c1a; color: #e8e8e4; }
-    .stat, .search-bar input { background: #2a2a27; border-color: #3a3a37; color: #e8e8e4; }
-    .stat-num { color: #e8e8e4; }
-    .section-header { border-color: #3a3a37; }
-    .mod-row:hover { background: #2a2a27; }
-    .dlc-badge { background: #2a2a27; color: #888; }
-    header h1 { color: #e8e8e4; }
-    .mod-name { color: #e8e8e4; }
-    .mod-name a:hover { color: #7ba7f0; }
+  @media print{
+    body::before, body::after{ display:none; }
+    body{ color:#000; background:#fff; }
+    h1, .stat .num, .sec-index{ color:#000; text-shadow:none; }
+    .section, .stats, .controls{ border-color:#999; background:#fff; }
+    .section > summary{ background:#eee; }
+    .cell-name .nm, span.nm{ color:#000; }
+    a.nm{ color:#000; }
+    .row.is-off{ opacity:0.55; }
   }
 </style>
 </head>
 <body>
-<div class="page">
+<div class="wrap">
 
-  <header>
-    <h1>Fallout: New Vegas — Mod List</h1>
-    <p>Mod Organizer 2 · Sorted by load order priority</p>
-  </header>
+  <div class="boot-log" id="bootLog" aria-hidden="true"></div>
 
-  <div class="stats">
-    <div class="stat"><span class="stat-num" id="total-count">—</span><span class="stat-label">Total mods</span></div>
-    <div class="stat"><span class="stat-num" id="enabled-count">—</span><span class="stat-label">Enabled</span></div>
-    <div class="stat"><span class="stat-num" id="disabled-count">—</span><span class="stat-label">Disabled</span></div>
-    <div class="stat"><span class="stat-num" id="section-count">—</span><span class="stat-label">Categories</span></div>
+  <div class="eyebrow flicker">ROBCO INDUSTRIES (TM) TERMLINK &mdash; MANIFEST READER</div>
+  <h1 class="flicker">LOAD ORDER MANIFEST</h1>
+  <div class="subhead">Fallout: New Vegas &nbsp;/&nbsp; exported from Mod Organizer &nbsp;/&nbsp; manifest built <span>2026.07.12</span></div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="controls">
+    <div class="search-row">
+      <span class="prompt">&gt;</span>
+      <input id="search" type="text" placeholder="search modules&hellip;" autocomplete="off" spellcheck="false">
+    </div>
+    <label class="toggle">
+      <input type="checkbox" id="hideDisabled">
+      hide disabled
+    </label>
+    <button class="btn" id="expandAll">expand all</button>
+    <button class="btn" id="collapseAll">collapse all</button>
+  </div>
+  <div class="match-line" id="matchLine"></div>
+
+  <div class="legend">
+    <span><b class="cell-flag on" style="display:inline">[+]</b> active &nbsp; <b class="cell-flag off" style="display:inline">[&minus;]</b> disabled</span>
+    <span><span class="badge b-dlc">DLC</span> official add-on content</span>
+    <span><span class="badge">SYSTEM</span> unmanaged base-game file</span>
+    <span><b>&#8599;</b> opens Nexus Mods page</span>
   </div>
 
-  <div class="search-bar">
-    <input type="text" id="search" placeholder="Search mods…" oninput="filterMods()">
-  </div>
+  <div id="sections"></div>
 
-  <div id="mod-list"></div>
-  <p class="no-results" id="no-results" style="display:none;">No mods match your search.</p>
+  <footer>
+    Generated for sharing from a local <span class="amber">mods.csv</span> export &mdash; 190 entries across 7 categories.<br>
+    Module names link out to their Nexus Mods page where one was listed in the export; entries without a listed page (private, local, or off-site mods) show as plain text.
+  </footer>
 
 </div>
 
+<script id="mod-data" type="application/json">
+{"sections": [{"name": "Unsorted", "mods": [{"p": "0000", "on": true, "n": "FalloutNV_lang", "badge": "SYSTEM", "url": null, "v": null, "nid": "-1"}, {"p": "0001", "on": true, "n": "TribalPack", "badge": "DLC", "url": null, "v": null, "nid": "-1"}, {"p": "0002", "on": true, "n": "OldWorldBlues", "badge": "DLC", "url": null, "v": null, "nid": "-1"}, {"p": "0003", "on": true, "n": "MercenaryPack", "badge": "DLC", "url": null, "v": null, "nid": "-1"}, {"p": "0004", "on": true, "n": "LonesomeRoad", "badge": "DLC", "url": null, "v": null, "nid": "-1"}, {"p": "0005", "on": true, "n": "HonestHearts", "badge": "DLC", "url": null, "v": null, "nid": "-1"}, {"p": "0006", "on": true, "n": "GunRunnersArsenal", "badge": "DLC", "url": null, "v": null, "nid": "-1"}, {"p": "0007", "on": true, "n": "DeadMoney", "badge": "DLC", "url": null, "v": null, "nid": "-1"}, {"p": "0008", "on": true, "n": "ClassicPack", "badge": "DLC", "url": null, "v": null, "nid": "-1"}, {"p": "0009", "on": true, "n": "CaravanPack", "badge": "DLC", "url": null, "v": null, "nid": "-1"}, {"p": "0010", "on": true, "n": "JIP LN NVSE Plugin", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/58277", "v": "d2026.3.14.0", "nid": "58277"}, {"p": "0011", "on": true, "n": "JohnnyGuitar NVSE", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/66927", "v": "d2026.3.14.0", "nid": "66927"}, {"p": "0012", "on": true, "n": "ShowOff xNVSE", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/72541", "v": "d2026.3.14.0", "nid": "72541"}, {"p": "0013", "on": true, "n": "NVTF", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/66537", "v": "d2026.3.14.0", "nid": "66537"}, {"p": "0014", "on": true, "n": "kNVSE", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/71336", "v": "d2026.3.14.0", "nid": "71336"}, {"p": "0015", "on": true, "n": "UIO - User Interface Organizer", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/57174", "v": "d2026.3.14.0", "nid": "57174"}, {"p": "0016", "on": true, "n": "hNVSE", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/85748", "v": "d2026.3.14.0", "nid": "85748"}, {"p": "0017", "on": true, "n": "MLF", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/68714", "v": "d2026.3.14.0", "nid": "68714"}, {"p": "0018", "on": true, "n": "Improved Console", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/70801", "v": "d2026.3.14.0", "nid": "70801"}, {"p": "0019", "on": true, "n": "Console Paste", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/65906", "v": "d2026.3.14.0", "nid": "65906"}, {"p": "0020", "on": true, "n": "Shader Loader - NVSE", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/87814", "v": "d2026.3.14.0", "nid": "87814"}, {"p": "0021", "on": true, "n": "ISControl", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/75417", "v": "d2026.3.14.0", "nid": "75417"}, {"p": "0022", "on": true, "n": "No Exit to Main Menu", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/86136", "v": "d2026.3.14.0", "nid": "86136"}, {"p": "0023", "on": false, "n": "ML Utilities Checker", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/79358", "v": "d2026.3.14.0", "nid": "79358"}]}, {"name": "Bug Fixes", "mods": [{"p": "0025", "on": true, "n": "YUP - Base Game and All DLC", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/51664", "v": "d2026.3.14.0", "nid": "51664"}, {"p": "0026", "on": true, "n": "YUPDate", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/90824", "v": "d2026.3.14.0", "nid": "90824"}, {"p": "0027", "on": true, "n": "Unofficial Patch NVSE Plus", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/71239", "v": "d2026.3.14.0", "nid": "71239"}, {"p": "0028", "on": true, "n": "Stewie Tweaks", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/66347", "v": "d2026.3.14.0", "nid": "66347"}, {"p": "0029", "on": true, "n": "Fast Weapon Lag Fix", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/71973", "v": "d2026.3.14.0", "nid": "71973"}, {"p": "0030", "on": true, "n": "VATS Lag Fix", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/84823", "v": "d2026.3.14.0", "nid": "84823"}, {"p": "0031", "on": true, "n": "ActorCause Save Bloat Fix", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/80666", "v": "d2026.3.14.0", "nid": "80666"}, {"p": "0032", "on": true, "n": "Smooth True Ironsights", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/69074", "v": "d2026.3.14.0", "nid": "69074"}, {"p": "0033", "on": true, "n": "Viewmodel Shake Fix - NVSE", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/84443", "v": "d2026.3.14.0", "nid": "84443"}, {"p": "0034", "on": true, "n": "New Vegas Mesh Improvement Mod", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/74295", "v": "d2026.3.14.0", "nid": "74295"}, {"p": "0035", "on": true, "n": "skinned mesh improvement mod", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/82042", "v": "whatever the nexus says", "nid": "82042"}, {"p": "0036", "on": true, "n": "PipBoyOn Node Fixes NV", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/81775", "v": "d2026.3.14.0", "nid": "81775"}, {"p": "0037", "on": true, "n": "LOD Flicker Fix - NVSE", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/91705", "v": "d2026.3.14.0", "nid": "91705"}, {"p": "0038", "on": true, "n": "Restored Physics Sounds", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/90895", "v": "d2026.3.14.0", "nid": "90895"}, {"p": "0039", "on": true, "n": "MAC", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/10", "v": "d2026.3.14.0", "nid": "10"}, {"p": "0040", "on": true, "n": "ITEM", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/85622", "v": "d2026.3.14.0", "nid": "85622"}, {"p": "0041", "on": true, "n": "Climate Control NVSE", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/77205", "v": "d2026.3.14.0", "nid": "77205"}, {"p": "0042", "on": true, "n": "Assorted Voice Popping Fixes", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/77073", "v": "d2026.3.14.0", "nid": "77073"}, {"p": "0043", "on": true, "n": "Fallout Alpha Rendering Tweaks", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/80316", "v": "d2026.3.14.0", "nid": "80316"}, {"p": "0044", "on": true, "n": "External Emittance Fix", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/80443", "v": "d2026.3.14.0", "nid": "80443"}, {"p": "0045", "on": true, "n": "LOD Fixes and Improvements - NVSE", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/84171", "v": "d2026.3.14.0", "nid": "84171"}, {"p": "0046", "on": true, "n": "Vanilla Plus Terrain", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/92519", "v": "d2026.3.14.0", "nid": "92519"}, {"p": "0047", "on": true, "n": "Strip Lights Region Fix", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/73596", "v": "d2026.3.14.0", "nid": "73596"}, {"p": "0048", "on": true, "n": "AnhNVSE", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/74012", "v": "d2026.7.6.0", "nid": "74012"}]}, {"name": "User Interface", "mods": [{"p": "0050", "on": true, "n": "The Mod Configuration Menu", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/42507", "v": "1.5.0.0", "nid": "42507"}, {"p": "0051", "on": true, "n": "MCM Extender", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/93642", "v": "d2026.3.14.0", "nid": "93642"}, {"p": "0052", "on": true, "n": "Vanilla UI Plus (New Vegas)", "badge": null, "url": null, "v": "9.48.0.0", "nid": "0"}, {"p": "0053", "on": true, "n": "UI Improvements", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/96240", "v": "d2026.3.14.0", "nid": "96240"}, {"p": "0054", "on": true, "n": "Pip-Boy UI Tweaks", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/85343", "v": "d2026.3.14.0", "nid": "85343"}, {"p": "0055", "on": true, "n": "Clean Vanilla Hud", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/70001", "v": "f1.01", "nid": "70001"}, {"p": "0056", "on": true, "n": "Clean Companion Wheel 256x256 Edition", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/70486", "v": "d2026.3.14.0", "nid": "70486"}, {"p": "0057", "on": true, "n": "High Res Local Maps", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/77963", "v": "d2026.3.14.0", "nid": "77963"}, {"p": "0058", "on": true, "n": "High Resolution Screens", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/77989", "v": "d2026.3.14.0", "nid": "77989"}, {"p": "0059", "on": true, "n": "Faster Start Menu", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/67811", "v": "d2026.3.14.0", "nid": "67811"}, {"p": "0060", "on": true, "n": "lStewieAl - Menu Search", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/81743", "v": "d2026.3.14.0", "nid": "81743"}, {"p": "0061", "on": true, "n": "JIP Improved Recipe Menu ESPless", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/75920", "v": "d2026.3.14.0", "nid": "75920"}, {"p": "0062", "on": true, "n": "Sleep Wait Hardcore Needs", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/85148", "v": "d2026.3.14.0", "nid": "85148"}]}, {"name": "Gameplay", "mods": [{"p": "0064", "on": true, "n": "Agua Fria", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/94767", "v": "d2026.3.14.0", "nid": "94767"}, {"p": "0065", "on": true, "n": "Agua Fria INI", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/94767", "v": "d2026.3.14.0", "nid": "94767"}, {"p": "0066", "on": true, "n": "Essential DLC Enhancements Merged", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/73803", "v": "d2026.3.14.0", "nid": "73803"}, {"p": "0067", "on": true, "n": "Just Assorted Mods", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/66666", "v": "d2026.3.14.0", "nid": "66666"}, {"p": "0068", "on": true, "n": "JAM - VNV Configuration", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/79358", "v": "d2026.3.14.0", "nid": "79358"}, {"p": "0069", "on": true, "n": "Just Loot Menu", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/68084", "v": "d2026.3.14.0", "nid": "68084"}, {"p": "0070", "on": true, "n": "JLM Grab Tweak", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/83847", "v": "d2026.3.14.0", "nid": "83847"}, {"p": "0071", "on": true, "n": "Clean Just Assorted Mods", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/82724", "v": "d2026.3.14.0", "nid": "82724"}, {"p": "0072", "on": true, "n": "Enhanced Movement", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/85459", "v": "d2026.3.14.0", "nid": "85459"}, {"p": "0073", "on": true, "n": "B42 Recoil", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/90536", "v": "d2026.3.14.0", "nid": "90536"}, {"p": "0074", "on": true, "n": "Manual Reload and Ammo Count Memory", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/65853", "v": "d2026.3.14.0", "nid": "65853"}, {"p": "0075", "on": true, "n": "lStewieAl - Cookable Grenades", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/81678", "v": "d2026.3.14.0", "nid": "81678"}, {"p": "0076", "on": true, "n": "Better Caravan", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/81002", "v": "d2026.3.14.0", "nid": "81002"}, {"p": "0077", "on": true, "n": "Faster Sleep Wait", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/66785", "v": "d2026.3.14.0", "nid": "66785"}, {"p": "0078", "on": true, "n": "Save Manager", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/67248", "v": "d2026.3.14.0", "nid": "67248"}]}, {"name": "Visuals", "mods": [{"p": "0080", "on": true, "n": "Sunshine On My Shoulders", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/96215", "v": "d2026.3.14.0", "nid": "96215"}, {"p": "0081", "on": true, "n": "Sunshine On My Shoulders INI", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/96215", "v": "d2026.3.14.0", "nid": "96215"}, {"p": "0082", "on": true, "n": "Atmospheric Lighting Tweaks - FNV - YUP", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/79378", "v": "d2026.3.14.0", "nid": "79378"}, {"p": "0083", "on": true, "n": "Vanilla Plus Tonemapper", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/91500", "v": "d2026.3.14.0", "nid": "91500"}, {"p": "0084", "on": true, "n": "MoonlightNVSE", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/77683", "v": "d2026.3.14.0", "nid": "77683"}, {"p": "0085", "on": true, "n": "Simple Character Expansions", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/87763", "v": "1.7.0.0", "nid": "87763"}, {"p": "0086", "on": true, "n": "Anniversary Anim Pack", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/70158", "v": "d2026.3.14.0", "nid": "70158"}, {"p": "0087", "on": false, "n": "Revolver Fanning Fixed", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/72320", "v": "d2026.3.17.0", "nid": "72320"}, {"p": "0088", "on": true, "n": "Iron Sights Aligned", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/81933", "v": "5.3.0.0", "nid": "81933"}, {"p": "0089", "on": true, "n": "NV Compatibility Skeleton", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/68776", "v": "13.0.0.0", "nid": "68776"}, {"p": "0090", "on": true, "n": "B42 Inertia - Scriptrunner", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/64335", "v": "d2026.3.14.0", "nid": "64335"}, {"p": "0091", "on": true, "n": "B42 Optics", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/81641", "v": "d2026.3.14.0", "nid": "81641"}, {"p": "0092", "on": true, "n": "3D Rain", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/79652", "v": "d2026.3.14.0", "nid": "79652"}, {"p": "0093", "on": true, "n": "Climate Control - Rain", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/79661", "v": "d2026.3.14.0", "nid": "79661"}]}, {"name": "BEHOLD! THE HORROR!", "mods": [{"p": "0095", "on": true, "n": "Classic Pip-Boy 2000 replacer version", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/85289", "v": "d2026.3.14.0", "nid": "85289"}, {"p": "0096", "on": true, "n": "T4 - Main", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/66903", "v": "d2026.7.2.0", "nid": "66903"}, {"p": "0097", "on": true, "n": "Atomic Hair New Vegas Version", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/97585", "v": "d2026.7.2.0", "nid": "97585"}, {"p": "0098", "on": true, "n": "Hair Patcher Two", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/68016", "v": "d2026.7.2.0", "nid": "68016"}, {"p": "0099", "on": true, "n": "00 - Mannequin Races Type6z", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/62785", "v": "d2026.3.14.0", "nid": "62785"}, {"p": "0100", "on": true, "n": "B42 Descriptions", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/68049", "v": "d2026.3.14.0", "nid": "68049"}, {"p": "0101", "on": true, "n": "B42 Descriptions Pack", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/90290", "v": "d2026.3.14.0", "nid": "90290"}, {"p": "0102", "on": false, "n": "B42 Descriptions DUMPER", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/68049", "v": "d2026.3.19.0", "nid": "68049"}, {"p": "0103", "on": true, "n": "Tammer's NIF-Bashed Weapons Mega-Pack v6.3", "badge": null, "url": null, "v": "d2026.7.6.0", "nid": "0"}, {"p": "0104", "on": true, "n": "Tammer's NIF-Bashed Armor Mega-Pack v6.1", "badge": null, "url": null, "v": "d2026.3.14.0", "nid": "0"}, {"p": "0105", "on": true, "n": "B42 Holstered Offensive Tools and Bouncy Natural B", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/93633", "v": "d2026.3.14.0", "nid": "93633"}, {"p": "0106", "on": true, "n": "ClassicDoubleBarrel", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/77259", "v": "d2026.3.14.0", "nid": "77259"}, {"p": "0107", "on": true, "n": "KEYWORDS", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/83088", "v": "d2026.3.14.0", "nid": "83088"}, {"p": "0108", "on": true, "n": "Main Menu Intro Restored", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/94854", "v": "d2026.3.14.0", "nid": "94854"}, {"p": "0109", "on": true, "n": "Animated Cigarettes Lite (english)", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/77421", "v": "d2026.3.14.0", "nid": "77421"}, {"p": "0110", "on": true, "n": "B42 Inspect", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/71624", "v": "d2026.3.15.0", "nid": "71624"}, {"p": "0111", "on": true, "n": "B42 Melee Bash", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/68055", "v": "d2026.7.4.0", "nid": "68055"}, {"p": "0112", "on": true, "n": "ChemCraft - Chemicals of the Wastes", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/75693", "v": "d2026.3.15.0", "nid": "75693"}, {"p": "0113", "on": true, "n": "AmmoCraft - Gunpowders Primers Cases and Lead", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/75742", "v": "d2026.3.15.0", "nid": "75742"}, {"p": "0114", "on": true, "n": "B42 Interact", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/83119", "v": "d2026.3.17.0", "nid": "83119"}, {"p": "0115", "on": true, "n": "Hit - B42 Interact - Weapons", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/91522", "v": "d2026.3.16.0", "nid": "91522"}, {"p": "0116", "on": true, "n": "Pip-Log", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/92391", "v": "d2026.3.16.0", "nid": "92391"}, {"p": "0117", "on": true, "n": "Character Preset Menu", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/72789", "v": "d2026.3.17.0", "nid": "72789"}, {"p": "0118", "on": true, "n": "Skip Doc Mitchell's Exam", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/66728", "v": "d2026.3.17.0", "nid": "66728"}, {"p": "0119", "on": true, "n": "Helmet Overlay", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/67870", "v": "1.10.0.0", "nid": "67870"}, {"p": "0120", "on": true, "n": "Helmet Overlay - Animation Addon", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/91850", "v": "d2026.3.17.0", "nid": "91850"}, {"p": "0121", "on": true, "n": "Screen Blood Enhanced", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/92474", "v": "d2026.3.17.0", "nid": "92474"}, {"p": "0122", "on": true, "n": "Screen Blood Enhanced - INI", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/92474", "v": "d2026.3.17.0", "nid": "92474"}, {"p": "0123", "on": true, "n": "MrShersh Animated Pip-Boy Light", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/88923", "v": "d2026.3.17.0", "nid": "88923"}, {"p": "0124", "on": true, "n": "Pip-Boy 2000 Replacer Version", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/88923", "v": "d2026.3.17.0", "nid": "88923"}, {"p": "0125", "on": true, "n": "Enhanced FOV", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/92406", "v": "d2026.3.17.0", "nid": "92406"}, {"p": "0126", "on": true, "n": "Enhanced FOV INI", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/92406", "v": "d2026.3.17.0", "nid": "92406"}, {"p": "0127", "on": true, "n": "Simple Headshots", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/84763", "v": "2.0.0.0", "nid": "84763"}, {"p": "0128", "on": true, "n": "Re-Ani Patch - Tammer's Weap Mega Pack", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/84735", "v": "d2026.3.18.0", "nid": "84735"}, {"p": "0129", "on": true, "n": "Working Clock ESPless", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/86824", "v": "d2026.3.19.0", "nid": "86824"}, {"p": "0130", "on": true, "n": "FNV Clean Animations - Anniversary Edition", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/70599", "v": "d2026.3.19.0", "nid": "70599"}, {"p": "0131", "on": true, "n": "Hit - Crappy Weapons", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/94131", "v": "d2026.3.19.0", "nid": "94131"}, {"p": "0132", "on": true, "n": "Hit - B42 Interact Animation Pack", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/83096", "v": "d2026.3.19.0", "nid": "83096"}, {"p": "0133", "on": true, "n": "Base Object Swapper", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/83934", "v": "d2026.3.19.0", "nid": "83934"}, {"p": "0134", "on": true, "n": "CaliberZL", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/85399", "v": "d2026.3.19.0", "nid": "85399"}, {"p": "0135", "on": true, "n": "Heffy's AK and AR15 Full Pack Redux", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/91757", "v": "d2026.3.19.0", "nid": "91757"}, {"p": "0136", "on": true, "n": "Heffy AK AR Redux vanilla sound edit", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/91757", "v": "d2026.3.20.0", "nid": "91757"}, {"p": "0137", "on": true, "n": "Cyberware 2281", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/15", "v": "d2026.3.18.0", "nid": "15"}, {"p": "0138", "on": true, "n": "ExtendedNVRadio", "badge": null, "url": null, "v": null, "nid": "-1"}, {"p": "0139", "on": true, "n": "Hawkins V.1.3.3", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/88670", "v": "d2026.3.20.0", "nid": "88670"}, {"p": "0140", "on": true, "n": "R700 1.5", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/55948", "v": "d2026.3.21.0", "nid": "55948"}, {"p": "0141", "on": true, "n": "R700 Tweaks by AC NV", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/82135", "v": "1.50.0.0", "nid": "82135"}, {"p": "0142", "on": true, "n": "Cowboy Weapons Pack", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/86089", "v": "10.0.0.0", "nid": "86089"}, {"p": "0143", "on": true, "n": "Radio Toggle", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/80200", "v": "d2026.3.21.0", "nid": "80200"}, {"p": "0144", "on": false, "n": "Factions Reloaded Legion", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/51983", "v": "d2026.3.21.0", "nid": "51983"}, {"p": "0145", "on": true, "n": "Live Dismemberment", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/67147", "v": "d2026.3.22.0", "nid": "67147"}, {"p": "0146", "on": true, "n": "LiveDismember", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/90181", "v": "d2026.3.22.0", "nid": "90181"}, {"p": "0147", "on": true, "n": "NS MP40", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/79531", "v": "d2026.4.2.0", "nid": "79531"}, {"p": "0148", "on": true, "n": "B42 Notify", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/80085", "v": "d2026.7.2.0", "nid": "80085"}, {"p": "0149", "on": true, "n": "Pre HH .45 Auto Vendors", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/61086", "v": "d2026.7.6.0", "nid": "61086"}, {"p": "0150", "on": true, "n": "Dynamic Vault Boy Hud Icon", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/95467", "v": "d2026.7.2.0", "nid": "95467"}, {"p": "0151", "on": true, "n": "Hopper Weapon Pack V 0.94", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/95142", "v": "d2026.7.2.0", "nid": "95142"}, {"p": "0152", "on": true, "n": "Hitman Animation Preset", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/95142", "v": "d2026.7.2.0", "nid": "95142"}, {"p": "0153", "on": true, "n": "MAC 11", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/97852", "v": "d2026.7.2.0", "nid": "97852"}, {"p": "0154", "on": true, "n": "Modern M1897 Trench Gun", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/97845", "v": "d2026.7.2.0", "nid": "97845"}, {"p": "0155", "on": true, "n": "M1 Garand", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/72335", "v": "1.0.0.0", "nid": "72335"}, {"p": "0156", "on": true, "n": "M1 Garand A WWII Classic Rework", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/97392", "v": "d2026.7.2.0", "nid": "97392"}, {"p": "0157", "on": true, "n": "Varmint Pack", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/94620", "v": "d2026.7.2.0", "nid": "94620"}, {"p": "0158", "on": true, "n": "DetectiveCoat_", "badge": null, "url": null, "v": "d2026.7.2.0", "nid": "0"}, {"p": "0159", "on": true, "n": "DKS-501 Main And Sound FIX", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/96938", "v": "d2026.7.2.0", "nid": "96938"}, {"p": "0160", "on": true, "n": "P6 - Hunting Shotguns (ESPLESS)", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/96878", "v": "d2026.7.2.0", "nid": "96878"}, {"p": "0161", "on": true, "n": "Wasteland Shotguns", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/96367", "v": "d2026.7.2.0", "nid": "96367"}, {"p": "0162", "on": true, "n": "Brotherhood Service Pistol", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/96299", "v": "d2026.7.2.0", "nid": "96299"}, {"p": "0163", "on": true, "n": "Ranger Rifle", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/96279", "v": "d2026.7.2.0", "nid": "96279"}, {"p": "0164", "on": true, "n": "Chinise stealth retexture", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/55279", "v": "d2026.7.2.0", "nid": "55279"}, {"p": "0165", "on": true, "n": "Chinese Stealth Helm", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/40217", "v": "d2026.7.2.0", "nid": "40217"}, {"p": "0166", "on": true, "n": "Hit - The Gunslinger - 357 Anims", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/98013", "v": "d2026.7.2.0", "nid": "98013"}, {"p": "0167", "on": true, "n": "Someguy Series", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/48925", "v": "d2026.7.2.0", "nid": "48925"}, {"p": "0168", "on": true, "n": "New Vegas Bounties I LE", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/77108", "v": "d2026.7.2.0", "nid": "77108"}, {"p": "0169", "on": true, "n": "New Vegas Killer LE", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/78427", "v": "d2026.7.2.0", "nid": "78427"}, {"p": "0170", "on": true, "n": "Alternate Start With Delayed Main Quest", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/82319", "v": "d2026.3.22.0", "nid": "82319"}, {"p": "0171", "on": true, "n": "YUP Patch", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/82319", "v": "d2026.3.22.0", "nid": "82319"}, {"p": "0172", "on": true, "n": "Who's Sorry Now", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/83665", "v": "d2026.7.3.0", "nid": "83665"}, {"p": "0173", "on": true, "n": "Lords of the Mojave", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/94559", "v": "d2026.7.4.0", "nid": "94559"}, {"p": "0174", "on": true, "n": "The Ballad of Bobby Bass", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/94560", "v": "d2026.7.4.0", "nid": "94560"}, {"p": "0175", "on": true, "n": "FNV Vlad", "badge": null, "url": null, "v": "d2026.7.6.0", "nid": "0"}, {"p": "0176", "on": true, "n": "TFH Bullet Scar Main File", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/47676", "v": "d2026.7.6.0", "nid": "47676"}, {"p": "0177", "on": true, "n": "Old Ghoul Eye", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/40678", "v": "d2026.7.6.0", "nid": "40678"}, {"p": "0178", "on": true, "n": "TFH Old Ghoul Eye Replacement Textures", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/47676", "v": "d2026.7.6.0", "nid": "47676"}, {"p": "0179", "on": true, "n": "Surgical Scar", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/47676", "v": "d2026.7.6.0", "nid": "47676"}, {"p": "0180", "on": true, "n": "FrikysKiller Scar", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/47676", "v": "d2026.7.6.0", "nid": "47676"}, {"p": "0181", "on": false, "n": "LODadditions", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/61206", "v": "d2026.7.6.0", "nid": "61206"}, {"p": "0182", "on": true, "n": "The Fractured Room", "badge": null, "url": null, "v": "d2026.7.8.0", "nid": "0"}, {"p": "0183", "on": true, "n": "HSS 1.8a", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/86038", "v": "d2026.7.9.0", "nid": "86038"}, {"p": "0184", "on": true, "n": "Better Head Bits", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/61514", "v": "d2026.7.9.0", "nid": "61514"}, {"p": "0185", "on": true, "n": "Functional Post Game Ending", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/66726", "v": "8.7.0.0", "nid": "66726"}, {"p": "0186", "on": true, "n": "Mojave NPCs", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/72615", "v": "d2026.7.9.0", "nid": "72615"}, {"p": "0187", "on": false, "n": "Ego Injector", "badge": null, "url": null, "v": null, "nid": "0"}, {"p": "0188", "on": false, "n": "DYNAVISION 3", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/51577", "v": "d2026.7.8.0", "nid": "51577"}, {"p": "0189", "on": false, "n": "HumanizeBrutalize", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/70669", "v": "d2026.7.4.0", "nid": "70669"}, {"p": "0190", "on": false, "n": "Ini config file", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/70669", "v": "d2026.7.4.0", "nid": "70669"}, {"p": "0191", "on": false, "n": "Pipboy Holo Panel ESPless", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/86483", "v": "d2026.3.19.0", "nid": "86483"}, {"p": "0192", "on": false, "n": "Pipboy Holo Panel ESPless INI", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/86483", "v": "d2026.3.19.0", "nid": "86483"}, {"p": "0193", "on": false, "n": "Crash Logger", "badge": null, "url": "https://www.nexusmods.com/newvegas/mods/72317", "v": "d2026.7.8.0", "nid": "72317"}]}, {"name": "TCs", "mods": [{"p": "0195", "on": true, "n": "xLodGen Output", "badge": null, "url": null, "v": null, "nid": "0"}]}], "stats": {"total": 190, "active": 178, "disabled": 12, "sectionCount": 7}}
+</script>
 <script>
-const raw = [
-  // DLC & Unmanaged
-  {p:0, s:"+", n:"Unmanaged: FalloutNV_lang", id:-1, date:"2026/03/11"},
-  {p:1, s:"+", n:"DLC: TribalPack", id:-1, date:"2026/03/11"},
-  {p:2, s:"+", n:"DLC: OldWorldBlues", id:-1, date:"2026/03/11"},
-  {p:3, s:"+", n:"DLC: MercenaryPack", id:-1, date:"2026/03/11"},
-  {p:4, s:"+", n:"DLC: LonesomeRoad", id:-1, date:"2026/03/11"},
-  {p:5, s:"+", n:"DLC: HonestHearts", id:-1, date:"2026/03/11"},
-  {p:6, s:"+", n:"DLC: GunRunnersArsenal", id:-1, date:"2026/03/11"},
-  {p:7, s:"+", n:"DLC: DeadMoney", id:-1, date:"2026/03/11"},
-  {p:8, s:"+", n:"DLC: ClassicPack", id:-1, date:"2026/03/11"},
-  {p:9, s:"+", n:"DLC: CaravanPack", id:-1, date:"2026/03/11"},
+(function () {
+  var DATA = JSON.parse(document.getElementById('mod-data').textContent);
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // SEPARATOR: Core Frameworks
-  {sep:"Core Frameworks"},
-  {p:10, s:"+", n:"JIP LN NVSE Plugin", id:58277, date:"2026/03/14"},
-  {p:11, s:"+", n:"JohnnyGuitar NVSE", id:66927, date:"2026/03/14"},
-  {p:12, s:"+", n:"ShowOff xNVSE", id:72541, date:"2026/03/14"},
-  {p:13, s:"+", n:"NVTF", id:66537, date:"2026/03/14"},
-  {p:14, s:"+", n:"kNVSE", id:71336, date:"2026/03/14"},
-  {p:15, s:"+", n:"UIO - User Interface Organizer", id:57174, date:"2026/03/14"},
-  {p:16, s:"+", n:"hNVSE", id:85748, date:"2026/03/14"},
-  {p:17, s:"+", n:"MLF", id:68714, date:"2026/03/14"},
-  {p:18, s:"+", n:"Improved Console", id:70801, date:"2026/03/14"},
-  {p:19, s:"+", n:"Console Paste", id:65906, date:"2026/03/14"},
-  {p:20, s:"+", n:"Shader Loader - NVSE", id:87814, date:"2026/03/14"},
-  {p:21, s:"+", n:"ISControl", id:75417, date:"2026/03/14"},
-  {p:22, s:"+", n:"No Exit to Main Menu", id:86136, date:"2026/03/14"},
-  {p:23, s:"-", n:"ML Utilities Checker", id:79358, date:"2026/03/14"},
-
-  // SEPARATOR: Bug Fixes
-  {sep:"Bug Fixes"},
-  {p:25, s:"+", n:"YUP - Base Game and All DLC", id:51664, date:"2026/03/14"},
-  {p:26, s:"+", n:"YUPDate", id:90824, date:"2026/03/14"},
-  {p:27, s:"+", n:"Unofficial Patch NVSE Plus", id:71239, date:"2026/03/14"},
-  {p:28, s:"+", n:"Stewie Tweaks", id:66347, date:"2026/03/14"},
-  {p:29, s:"+", n:"Fast Weapon Lag Fix", id:71973, date:"2026/03/14"},
-  {p:30, s:"+", n:"VATS Lag Fix", id:84823, date:"2026/03/14"},
-  {p:31, s:"+", n:"ActorCause Save Bloat Fix", id:80666, date:"2026/03/14"},
-  {p:32, s:"+", n:"Smooth True Ironsights", id:69074, date:"2026/03/14"},
-  {p:33, s:"+", n:"Viewmodel Shake Fix - NVSE", id:84443, date:"2026/03/14"},
-  {p:34, s:"+", n:"New Vegas Mesh Improvement Mod", id:74295, date:"2026/03/14"},
-  {p:35, s:"+", n:"Skinned Mesh Improvement Mod", id:82042, date:"2026/03/14"},
-  {p:36, s:"+", n:"PipBoyOn Node Fixes NV", id:81775, date:"2026/03/14"},
-  {p:37, s:"+", n:"LOD Flicker Fix - NVSE", id:91705, date:"2026/03/14"},
-  {p:38, s:"+", n:"Restored Physics Sounds", id:90895, date:"2026/03/14"},
-  {p:39, s:"+", n:"MAC", id:10, date:"2026/03/14"},
-  {p:40, s:"+", n:"ITEM", id:85622, date:"2026/03/14"},
-  {p:41, s:"+", n:"Climate Control NVSE", id:77205, date:"2026/03/14"},
-  {p:42, s:"+", n:"Assorted Voice Popping Fixes", id:77073, date:"2026/03/14"},
-  {p:43, s:"+", n:"Fallout Alpha Rendering Tweaks", id:80316, date:"2026/03/14"},
-  {p:44, s:"+", n:"External Emittance Fix", id:80443, date:"2026/03/14"},
-  {p:45, s:"+", n:"LOD Fixes and Improvements - NVSE", id:84171, date:"2026/03/14"},
-  {p:46, s:"+", n:"Vanilla Plus Terrain", id:92519, date:"2026/03/14"},
-  {p:47, s:"+", n:"Strip Lights Region Fix", id:73596, date:"2026/03/14"},
-
-  // SEPARATOR: User Interface
-  {sep:"User Interface"},
-  {p:49, s:"+", n:"The Mod Configuration Menu", id:42507, date:"2026/03/14"},
-  {p:50, s:"+", n:"MCM Extender", id:93642, date:"2026/03/14"},
-  {p:51, s:"+", n:"Vanilla UI Plus (New Vegas)", id:0, date:"2026/03/14"},
-  {p:52, s:"+", n:"UI Improvements", id:96240, date:"2026/03/14"},
-  {p:53, s:"+", n:"Pip-Boy UI Tweaks", id:85343, date:"2026/03/14"},
-  {p:54, s:"+", n:"Clean Vanilla Hud", id:70001, date:"2026/03/14"},
-  {p:55, s:"+", n:"Clean Companion Wheel 256x256 Edition", id:70486, date:"2026/03/14"},
-  {p:56, s:"+", n:"High Res Local Maps", id:77963, date:"2026/03/14"},
-  {p:57, s:"+", n:"High Resolution Screens", id:77989, date:"2026/03/14"},
-  {p:58, s:"+", n:"Faster Start Menu", id:67811, date:"2026/03/14"},
-  {p:59, s:"+", n:"lStewieAl - Menu Search", id:81743, date:"2026/03/14"},
-  {p:60, s:"+", n:"JIP Improved Recipe Menu ESPless", id:75920, date:"2026/03/14"},
-  {p:61, s:"+", n:"Sleep Wait Hardcore Needs", id:85148, date:"2026/03/14"},
-
-  // SEPARATOR: Gameplay
-  {sep:"Gameplay"},
-  {p:63, s:"+", n:"Agua Fria", id:94767, date:"2026/03/14"},
-  {p:64, s:"+", n:"Agua Fria INI", id:94767, date:"2026/03/14"},
-  {p:65, s:"+", n:"Essential DLC Enhancements Merged", id:73803, date:"2026/03/14"},
-  {p:66, s:"+", n:"Just Assorted Mods", id:66666, date:"2026/03/14"},
-  {p:67, s:"+", n:"JAM - VNV Configuration", id:79358, date:"2026/03/14"},
-  {p:68, s:"+", n:"Just Loot Menu", id:68084, date:"2026/03/14"},
-  {p:69, s:"+", n:"JLM Grab Tweak", id:83847, date:"2026/03/14"},
-  {p:70, s:"+", n:"Clean Just Assorted Mods", id:82724, date:"2026/03/14"},
-  {p:71, s:"+", n:"Enhanced Movement", id:85459, date:"2026/03/14"},
-  {p:72, s:"+", n:"B42 Recoil", id:90536, date:"2026/03/14"},
-  {p:73, s:"+", n:"Manual Reload and Ammo Count Memory", id:65853, date:"2026/03/14"},
-  {p:74, s:"+", n:"lStewieAl - Cookable Grenades", id:81678, date:"2026/03/14"},
-  {p:75, s:"+", n:"Better Caravan", id:81002, date:"2026/03/14"},
-  {p:76, s:"+", n:"Faster Sleep Wait", id:66785, date:"2026/03/14"},
-  {p:77, s:"+", n:"Save Manager", id:67248, date:"2026/03/14"},
-
-  // SEPARATOR: Visuals
-  {sep:"Visuals"},
-  {p:79, s:"+", n:"Sunshine On My Shoulders", id:96215, date:"2026/03/14"},
-  {p:80, s:"+", n:"Sunshine On My Shoulders INI", id:96215, date:"2026/03/14"},
-  {p:81, s:"+", n:"Atmospheric Lighting Tweaks - FNV - YUP", id:79378, date:"2026/03/14"},
-  {p:82, s:"+", n:"Vanilla Plus Tonemapper", id:91500, date:"2026/03/14"},
-  {p:83, s:"+", n:"MoonlightNVSE", id:77683, date:"2026/03/14"},
-  {p:84, s:"+", n:"Simple Character Expansions", id:87763, date:"2026/03/14"},
-  {p:85, s:"+", n:"Anniversary Anim Pack", id:70158, date:"2026/03/14"},
-  {p:86, s:"-", n:"Revolver Fanning Fixed", id:72320, date:"2026/03/17"},
-  {p:87, s:"+", n:"Iron Sights Aligned", id:81933, date:"2026/03/14"},
-  {p:88, s:"+", n:"NV Compatibility Skeleton", id:68776, date:"2026/03/14"},
-  {p:89, s:"+", n:"B42 Inertia - Scriptrunner", id:64335, date:"2026/03/14"},
-  {p:90, s:"+", n:"B42 Optics", id:81641, date:"2026/03/14"},
-  {p:91, s:"+", n:"3D Rain", id:79652, date:"2026/03/14"},
-  {p:92, s:"+", n:"Climate Control - Rain", id:79661, date:"2026/03/14"},
-
-  // SEPARATOR: Content
-  {sep:"Content"},
-  {p:94, s:"+", n:"Long 15 - NCR Expansion", id:94306, date:"2026/03/14"},
-  {p:95, s:"+", n:"Classic Pip-Boy 2000 replacer version", id:85289, date:"2026/03/14"},
-  {p:96, s:"+", n:"00 - Mannequin Races Type6z", id:62785, date:"2026/03/14"},
-  {p:97, s:"+", n:"B42 Descriptions", id:68049, date:"2026/03/14"},
-  {p:98, s:"+", n:"B42 Descriptions Pack", id:90290, date:"2026/03/14"},
-  {p:99, s:"-", n:"B42 Descriptions DUMPER", id:68049, date:"2026/03/19"},
-  {p:100, s:"+", n:"Tammer's NIF-Bashed Weapons Mega-Pack v6.2", id:0, date:"2026/03/14"},
-  {p:101, s:"+", n:"Tammer's NIF-Bashed Armor Mega-Pack v6.1", id:0, date:"2026/03/14"},
-  {p:102, s:"+", n:"B42 Holstered Offensive Tools and Bouncy Natural B", id:93633, date:"2026/03/14"},
-  {p:103, s:"+", n:"ClassicDoubleBarrel", id:77259, date:"2026/03/14"},
-  {p:104, s:"+", n:"KEYWORDS", id:83088, date:"2026/03/14"},
-  {p:105, s:"+", n:"Main Menu Intro Restored", id:94854, date:"2026/03/14"},
-  {p:106, s:"+", n:"Animated Cigarettes Lite (english)", id:77421, date:"2026/03/14"},
-  {p:107, s:"+", n:"B42 Inspect", id:71624, date:"2026/03/15"},
-  {p:108, s:"+", n:"ChemCraft - Chemicals of the Wastes", id:75693, date:"2026/03/15"},
-  {p:109, s:"+", n:"AmmoCraft - Gunpowders Primers Cases and Lead", id:75742, date:"2026/03/15"},
-  {p:110, s:"+", n:"B42 Interact", id:83119, date:"2026/03/17"},
-  {p:111, s:"+", n:"Hit - B42 Interact - Weapons", id:91522, date:"2026/03/16"},
-  {p:112, s:"+", n:"Pip-Log", id:92391, date:"2026/03/16"},
-  {p:113, s:"+", n:"Character Preset Menu", id:72789, date:"2026/03/17"},
-  {p:114, s:"+", n:"Skip Doc Mitchell's Exam", id:66728, date:"2026/03/17"},
-  {p:115, s:"+", n:"Helmet Overlay", id:67870, date:"2026/03/17"},
-  {p:116, s:"+", n:"Helmet Overlay - Animation Addon", id:91850, date:"2026/03/17"},
-  {p:117, s:"+", n:"Screen Blood Enhanced", id:92474, date:"2026/03/17"},
-  {p:118, s:"+", n:"Screen Blood Enhanced - INI", id:92474, date:"2026/03/17"},
-  {p:119, s:"+", n:"MrShersh Animated Pip-Boy Light", id:88923, date:"2026/03/17"},
-  {p:120, s:"+", n:"Pip-Boy 2000 Replacer Version", id:88923, date:"2026/03/17"},
-  {p:121, s:"+", n:"Enhanced FOV", id:92406, date:"2026/03/17"},
-  {p:122, s:"+", n:"Enhanced FOV INI", id:92406, date:"2026/03/17"},
-  {p:123, s:"+", n:"Simple Headshots", id:84763, date:"2026/03/17"},
-  {p:124, s:"+", n:"Re-Ani Patch - Tammer's Weap Mega Pack", id:84735, date:"2026/03/18"},
-  {p:125, s:"+", n:"Working Clock ESPless", id:86824, date:"2026/03/19"},
-  {p:126, s:"+", n:"FNV Clean Animations - Anniversary Edition", id:70599, date:"2026/03/19"},
-  {p:127, s:"+", n:"Hit - Crappy Weapons", id:94131, date:"2026/03/19"},
-  {p:128, s:"+", n:"Hit - B42 Interact Animation Pack", id:83096, date:"2026/03/19"},
-  {p:129, s:"+", n:"Base Object Swapper", id:83934, date:"2026/03/19"},
-  {p:130, s:"+", n:"CaliberZL", id:85399, date:"2026/03/19"},
-  {p:131, s:"+", n:"Heffy's AK and AR15 Full Pack Redux", id:91757, date:"2026/03/19"},
-  {p:132, s:"+", n:"Heffy AK AR Redux vanilla sound edit", id:91757, date:"2026/03/20"},
-  {p:133, s:"+", n:"Cyberware 2281", id:15, date:"2026/03/18"},
-  {p:134, s:"+", n:"ExtendedNVRadio", id:-1, date:"2026/03/20"},
-  {p:135, s:"+", n:"Hawkins V.1.3.3", id:88670, date:"2026/03/20"},
-  {p:136, s:"+", n:"R700 1.5", id:55948, date:"2026/03/21"},
-  {p:137, s:"+", n:"R700 Tweaks by AC NV", id:82135, date:"2026/03/21"},
-  {p:138, s:"+", n:"Cowboy Weapons Pack", id:86089, date:"2026/03/21"},
-  {p:139, s:"+", n:"Radio Toggle", id:80200, date:"2026/03/21"},
-  {p:140, s:"+", n:"Factions Reloaded Legion", id:51983, date:"2026/03/21"},
-  {p:141, s:"+", n:"Live Dismemberment", id:67147, date:"2026/03/22"},
-  {p:142, s:"+", n:"LiveDismember", id:90181, date:"2026/03/22"},
-  {p:143, s:"+", n:"Dry Wells - Legion Expansion", id:88180, date:"2026/03/21"},
-  {p:144, s:"+", n:"Imperium Radio (Broadcast Everywhere Version)", id:85830, date:"2026/03/21"},
-  {p:145, s:"+", n:"Dry Wells and Imperium Radio Patch", id:88180, date:"2026/03/21"},
-  {p:146, s:"+", n:"Dusty Distance Redone", id:75183, date:"2026/03/24"},
-  {p:147, s:"+", n:"Desert Natural Weathers NV", id:75437, date:"2026/03/24"},
-  {p:148, s:"+", n:"Dry Wells and Desert Natural Weathers Patch", id:88180, date:"2026/03/24"},
-
-  // SEPARATOR: Disabled / Inactive
-  {sep:"Disabled / Inactive"},
-  {p:149, s:"-", n:"Alternate Start With Delayed Main Quest", id:82319, date:"2026/03/22"},
-  {p:150, s:"-", n:"YUP Patch", id:82319, date:"2026/03/22"},
-  {p:151, s:"-", n:"Pipboy Holo Panel ESPless", id:86483, date:"2026/03/19"},
-  {p:152, s:"-", n:"Pipboy Holo Panel ESPless INI", id:86483, date:"2026/03/19"},
-
-  // SEPARATOR: Total Conversions
-  {sep:"Total Conversions"},
-  {p:154, s:"-", n:"TNW - Tibbets Alt Start Manager Option", id:96644, date:"2026/03/17"},
-];
-
-const dlcSep = {sep:"DLC & Unmanaged"};
-raw.unshift(dlcSep);
-
-function nexusUrl(id) {
-  if (id > 0) return `https://www.nexusmods.com/newvegas/mods/${id}`;
-  return null;
-}
-
-function isDLC(name) {
-  return name.startsWith("DLC:") || name.startsWith("Unmanaged:");
-}
-
-function render(data) {
-  const container = document.getElementById("mod-list");
-  container.innerHTML = "";
-
-  let sections = [];
-  let currentSection = null;
-
-  for (const entry of data) {
-    if (entry.sep !== undefined) {
-      if (currentSection) sections.push(currentSection);
-      currentSection = { title: entry.sep, mods: [] };
-    } else if (currentSection) {
-      currentSection.mods.push(entry);
-    }
-  }
-  if (currentSection) sections.push(currentSection);
-
-  let totalMods = 0, enabledMods = 0, disabledMods = 0;
-
-  for (const section of sections) {
-    if (section.mods.length === 0) continue;
-
-    const secEl = document.createElement("div");
-    secEl.className = "section";
-
-    const header = document.createElement("div");
-    header.className = "section-header";
-    header.innerHTML = `<span>${section.title}</span><span class="section-count">${section.mods.length}</span>`;
-    secEl.appendChild(header);
-
-    for (const mod of section.mods) {
-      totalMods++;
-      if (mod.s === "+") enabledMods++;
-      else disabledMods++;
-
-      const row = document.createElement("div");
-      row.className = "mod-row" + (mod.s === "-" ? " disabled" : "");
-      row.dataset.name = mod.n.toLowerCase();
-
-      const dot = document.createElement("span");
-      dot.className = "status-dot " + (mod.s === "+" ? "on" : "off");
-
-      const pri = document.createElement("span");
-      pri.className = "mod-priority";
-      pri.textContent = String(mod.p).padStart(3, "0");
-
-      const nameEl = document.createElement("span");
-      nameEl.className = "mod-name";
-      const url = nexusUrl(mod.id);
-      if (url && !isDLC(mod.n)) {
-        nameEl.innerHTML = `<a href="${url}" target="_blank">${mod.n}</a>`;
-      } else {
-        nameEl.textContent = mod.n;
-      }
-
-      const dateEl = document.createElement("span");
-      dateEl.className = "mod-date";
-      dateEl.textContent = mod.date ? mod.date.replace("2026/", "") : "";
-
-      row.appendChild(dot);
-      row.appendChild(pri);
-      row.appendChild(nameEl);
-
-      if (isDLC(mod.n)) {
-        const badge = document.createElement("span");
-        badge.className = "dlc-badge";
-        badge.textContent = "DLC";
-        row.appendChild(badge);
-      }
-
-      row.appendChild(dateEl);
-      secEl.appendChild(row);
-    }
-
-    container.appendChild(secEl);
-  }
-
-  document.getElementById("total-count").textContent = totalMods;
-  document.getElementById("enabled-count").textContent = enabledMods;
-  document.getElementById("disabled-count").textContent = disabledMods;
-  document.getElementById("section-count").textContent = sections.filter(s => s.mods.length > 0).length;
-}
-
-function filterMods() {
-  const q = document.getElementById("search").value.toLowerCase().trim();
-  const rows = document.querySelectorAll(".mod-row");
-  const sections = document.querySelectorAll(".section");
-  let anyVisible = false;
-
-  sections.forEach(sec => {
-    let secHas = false;
-    sec.querySelectorAll(".mod-row").forEach(row => {
-      const match = !q || row.dataset.name.includes(q);
-      row.style.display = match ? "" : "none";
-      if (match) secHas = true;
-    });
-    sec.style.display = secHas ? "" : "none";
-    if (secHas) anyVisible = true;
+  /* ---------------- stats ---------------- */
+  var statsEl = document.getElementById('stats');
+  var statDefs = [
+    { num: DATA.stats.total, lbl: 'modules', warn: false },
+    { num: DATA.stats.active, lbl: 'active', warn: false },
+    { num: DATA.stats.disabled, lbl: 'disabled', warn: true },
+    { num: DATA.stats.sectionCount, lbl: 'categories', warn: false }
+  ];
+  statDefs.forEach(function (s) {
+    var box = document.createElement('div');
+    box.className = 'stat' + (s.warn ? ' warn' : '');
+    var num = document.createElement('div');
+    num.className = 'num';
+    num.textContent = s.num;
+    var lbl = document.createElement('div');
+    lbl.className = 'lbl';
+    lbl.textContent = s.lbl;
+    box.appendChild(num);
+    box.appendChild(lbl);
+    statsEl.appendChild(box);
   });
 
-  document.getElementById("no-results").style.display = anyVisible ? "none" : "block";
-}
+  /* ---------------- sections + rows ---------------- */
+  var sectionsEl = document.getElementById('sections');
+  var allRows = [];
+  var allSectionEls = [];
 
-render(raw);
+  DATA.sections.forEach(function (section, sIdx) {
+    var active = section.mods.filter(function (m) { return m.on; }).length;
+
+    var det = document.createElement('details');
+    det.className = 'section';
+    det.open = true;
+
+    var summary = document.createElement('summary');
+
+    var idx = document.createElement('span');
+    idx.className = 'sec-index';
+    idx.textContent = '[' + String(sIdx).padStart(2, '0') + ']';
+
+    var name = document.createElement('span');
+    name.className = 'sec-name';
+    name.textContent = section.name;
+
+    var count = document.createElement('span');
+    count.className = 'sec-count';
+    count.textContent = active + ' / ' + section.mods.length + ' active';
+
+    var chev = document.createElement('span');
+    chev.className = 'sec-chevron';
+    chev.textContent = '\u25B8';
+
+    summary.appendChild(idx);
+    summary.appendChild(name);
+    summary.appendChild(count);
+    summary.appendChild(chev);
+    det.appendChild(summary);
+
+    var rowsWrap = document.createElement('div');
+    rowsWrap.className = 'rows';
+
+    section.mods.forEach(function (m) {
+      var row = document.createElement('div');
+      row.className = 'row' + (m.on ? '' : ' is-off');
+      row.dataset.name = m.n.toLowerCase();
+      row.dataset.on = m.on ? '1' : '0';
+
+      var pri = document.createElement('span');
+      pri.className = 'cell-pri';
+      pri.textContent = m.p;
+
+      var flag = document.createElement('span');
+      flag.className = 'cell-flag ' + (m.on ? 'on' : 'off');
+      flag.textContent = m.on ? '[+]' : '[\u2212]';
+
+      var nameCell = document.createElement('div');
+      nameCell.className = 'cell-name';
+
+      var nameNode;
+      if (m.url) {
+        nameNode = document.createElement('a');
+        nameNode.className = 'nm';
+        nameNode.href = m.url;
+        nameNode.target = '_blank';
+        nameNode.rel = 'noopener noreferrer';
+        nameNode.textContent = m.n;
+      } else {
+        nameNode = document.createElement('span');
+        nameNode.className = 'nm';
+        nameNode.textContent = m.n;
+      }
+      nameCell.appendChild(nameNode);
+
+      if (m.url) {
+        var ext = document.createElement('a');
+        ext.className = 'ext';
+        ext.href = m.url;
+        ext.target = '_blank';
+        ext.rel = 'noopener noreferrer';
+        ext.textContent = '\u2197';
+        ext.setAttribute('aria-label', 'Open Nexus Mods page for ' + m.n);
+        nameCell.appendChild(ext);
+      }
+
+      if (m.badge) {
+        var badge = document.createElement('span');
+        badge.className = 'badge' + (m.badge === 'DLC' ? ' b-dlc' : '');
+        badge.textContent = m.badge;
+        nameCell.appendChild(badge);
+      }
+
+      var ver = document.createElement('span');
+      ver.className = 'cell-ver';
+      ver.textContent = m.v ? m.v : '\u2014';
+
+      row.appendChild(pri);
+      row.appendChild(flag);
+      row.appendChild(nameCell);
+      row.appendChild(ver);
+
+      rowsWrap.appendChild(row);
+      allRows.push(row);
+    });
+
+    det.appendChild(rowsWrap);
+    sectionsEl.appendChild(det);
+    allSectionEls.push(det);
+  });
+
+  /* ---------------- filtering ---------------- */
+  var search = document.getElementById('search');
+  var hideDisabled = document.getElementById('hideDisabled');
+  var matchLine = document.getElementById('matchLine');
+
+  function applyFilters() {
+    var q = search.value.trim().toLowerCase();
+    var hideOff = hideDisabled.checked;
+    var totalVisible = 0;
+
+    allSectionEls.forEach(function (det, sIdx) {
+      var section = DATA.sections[sIdx];
+      var visibleInSection = 0;
+      var rowEls = det.querySelectorAll('.row');
+      rowEls.forEach(function (row) {
+        var matchesQuery = !q || row.dataset.name.indexOf(q) !== -1;
+        var passesToggle = !hideOff || row.dataset.on === '1';
+        var show = matchesQuery && passesToggle;
+        row.classList.toggle('is-hidden', !show);
+        if (show) { visibleInSection++; totalVisible++; }
+      });
+      det.style.display = visibleInSection === 0 ? 'none' : '';
+      if (q && visibleInSection > 0) det.open = true;
+    });
+
+    matchLine.innerHTML = 'showing <strong>' + totalVisible + '</strong> / ' + allRows.length + ' modules';
+  }
+
+  search.addEventListener('input', applyFilters);
+  hideDisabled.addEventListener('change', applyFilters);
+  applyFilters();
+
+  document.getElementById('expandAll').addEventListener('click', function () {
+    allSectionEls.forEach(function (d) { d.open = true; });
+  });
+  document.getElementById('collapseAll').addEventListener('click', function () {
+    allSectionEls.forEach(function (d) { d.open = false; });
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && document.activeElement !== search) {
+      e.preventDefault();
+      search.focus();
+    }
+  });
+
+  /* ---------------- boot log ---------------- */
+  var bootLines = [
+    'INITIALIZING TERMLINK...',
+    'READING mods.csv... OK',
+    'VERIFYING ' + DATA.stats.total + ' MODULES ACROSS ' + DATA.stats.sectionCount + ' CATEGORIES... OK',
+    'READY'
+  ];
+  var bootEl = document.getElementById('bootLog');
+
+  function renderStatic() {
+    bootEl.innerHTML = '';
+    bootLines.forEach(function (line, i) {
+      var d = document.createElement('div');
+      if (i === bootLines.length - 1) {
+        d.className = 'ok';
+        d.textContent = line + '_';
+      } else {
+        d.textContent = line;
+      }
+      bootEl.appendChild(d);
+    });
+  }
+
+  if (reduceMotion) {
+    renderStatic();
+  } else {
+    var lineIdx = 0, charIdx = 0;
+    var curDiv = null;
+    function typeStep() {
+      if (lineIdx >= bootLines.length) return;
+      if (charIdx === 0) {
+        curDiv = document.createElement('div');
+        if (lineIdx === bootLines.length - 1) curDiv.className = 'ok';
+        bootEl.appendChild(curDiv);
+      }
+      var line = bootLines[lineIdx];
+      charIdx++;
+      curDiv.textContent = line.slice(0, charIdx);
+      if (charIdx >= line.length) {
+        if (lineIdx === bootLines.length - 1) {
+          curDiv.textContent = line + '_';
+        }
+        lineIdx++;
+        charIdx = 0;
+        setTimeout(typeStep, 90);
+      } else {
+        setTimeout(typeStep, 8);
+      }
+    }
+    typeStep();
+  }
+})();
+
 </script>
 </body>
 </html>
